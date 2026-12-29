@@ -1,0 +1,14 @@
+{
+  "name": "sketchbrawl",
+  "version": "1.0.0",
+  "description": "Zero-backend notebook doodle auto-battler and theme workshop skill.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "sync": "node scripts/sync-docs.mjs",
+    "check-sync": "node scripts/check-sync.mjs",
+    "start": "node scripts/serve.mjs"
+  }
+}

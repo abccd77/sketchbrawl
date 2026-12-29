@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SketchBrawl · 纸上奇兵</title>
+    <meta
+      name="description"
+      content="Zero-backend notebook doodle auto-battler. Draw on notebook paper, analyze morphology, and brawl."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="desk">
+      <header class="topbar">
+        <div class="brand">
+          <img src="favicon.svg" alt="" width="36" height="36" />
+          <div>
+            <h1 id="brand-title">SketchBrawl</h1>
+            <p id="brand-sub">Notebook doodle auto-battler</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="chip">
+            <span data-i18n="themePack">Theme pack</span>
+            <select id="theme-pack"></select>
+          </label>
+          <label class="chip">
+            <span data-i18n="paper">Paper</span>
+            <select id="paper-theme">
+              <option value="ruled" data-i18n="paperRuled">Ruled Notebook</option>
+              <option value="grid" data-i18n="paperGrid">Math Grid</option>
+              <option value="draft" data-i18n="paperDraft">Draft Sheet</option>
+            </select>
+          </label>
+          <button type="button" id="sfx-toggle" class="chip-btn">SFX on</button>
+          <button type="button" id="lang-toggle" class="chip-btn">简体中文</button>
+        </div>
+      </header>
+
+      <main class="studio" id="studio-view">
+        <aside class="panel tools-panel">
+          <h2 data-i18n="tools">Tools</h2>
+          <div class="tool-row" id="ink-tools">
+            <button type="button" class="tool active" data-tool="pen" data-color="#1d3f99" data-i18n="penBlue">Blue pen</button>
+            <button type="button" class="tool" data-tool="pen" data-color="#111827" data-i18n="penBlack">Black pen</button>
+            <button type="button" class="tool" data-tool="pen" data-color="#b91c1c" data-i18n="penRed">Red pen</button>
+            <button type="button" class="tool" data-tool="highlighter" data-color="#facc15" data-i18n="highlighter">Highlighter</button>
+            <button type="button" class="tool" data-tool="eraser" data-color="#f6edd6" data-i18n="eraser">Eraser</button>
+          </div>
+          <label class="slider-label">
+            <span data-i18n="width">Brush</span>
+            <input id="brush-width" type="range" min="2" max="14" value="4" />
+          </label>
+          <div class="btn-row">
+            <button type="button" id="undo-btn" data-i18n="undo">Undo</button>
+            <button type="button" id="redo-btn" data-i18n="redo">Redo</button>
+            <button type="button" id="clear-btn" data-i18n="clear">Clear</button>
+          </div>
+          <h2 data-i18n="presets">Quick doodles</h2>
+          <div class="preset-grid" id="preset-grid"></div>
+          <h2 data-i18n="modeDuel">Modes</h2>
+          <div class="mode-row">
+            <button type="button" class="mode active" data-mode="duel" data-i18n="modeDuel">1v1 Duel</button>
+            <button type="button" class="mode" data-mode="squad" data-i18n="modeSquad">3v3 Squad</button>
+            <button type="button" class="mode" data-mode="endless" data-i18n="modeEndless">Endless Paper Wave</button>
+          </div>
+          <label class="chip block">
+            <span data-i18n="bossPick">Notebook boss</span>
+            <select id="boss-pick"></select>
+          </label>
+          <p class="hint" id="high-score"></p>
+        </aside>
+
+        <section class="notebook-wrap">
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="you" data-i18n="you">Your doodle</button>
+            <button type="button" class="tab" data-tab="opponent" data-i18n="opponent">Opponent</button>
+            <button type="button" class="tab" data-tab="squad" data-i18n="squad">Squad</button>
+          </div>
+          <div class="notebook" id="notebook">
+            <canvas id="draw-canvas" width="640" height="480"></canvas>
+          </div>
+          <div class="squad-slots hidden" id="squad-slots"></div>
+          <div class="action-row">
+            <button type="button" id="fight-btn" class="primary" data-i18n="fight">Start brawl</button>
+            <button type="button" id="card-btn" data-i18n="exportCard">Fighter Card</button>
+            <button type="button" id="share-btn" data-i18n="share">Copy challenge link</button>
+          </div>
+          <p class="status" id="status-line"></p>
+        </section>
+
+        <aside class="panel xray-panel">
+          <h2 data-i18n="xray">Morphology X-Ray</h2>
+          <p class="fighter-title" id="fighter-title">—</p>
+          <p class="archetype-badge" id="archetype-badge">—</p>
+          <div class="stat-list" id="stat-list"></div>
+          <ul class="reason-list" id="reason-list"></ul>
+        </aside>
+      </main>
+
+      <section class="battle-view hidden" id="battle-view">
+        <div class="battle-head">
+          <h2 id="battle-title">SketchBrawl</h2>
+          <p id="battle-meta"></p>
+        </div>
+        <canvas id="battle-canvas" width="920" height="420"></canvas>
+        <p class="hint" data-i18n="battleHint">Watch the notebook battlefield. Fighters act on their own.</p>
+        <div class="action-row">
+          <button type="button" id="next-wave-btn" class="hidden" data-i18n="nextWave">Next wave</button>
+          <button type="button" id="back-btn" data-i18n="rematch">Back to studio</button>
+          <button type="button" id="battle-card-btn" data-i18n="exportCard">Fighter Card</button>
+        </div>
+        <p class="status" id="battle-status"></p>
+      </section>
+    </div>
+
+    <div class="modal hidden" id="card-modal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <canvas id="card-canvas" width="900" height="1260"></canvas>
+        <div class="action-row">
+          <button type="button" id="download-card" class="primary" data-i18n="download">Download PNG</button>
+          <button type="button" id="close-card" data-i18n="close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
